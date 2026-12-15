@@ -14,7 +14,7 @@ It runs directly in any desktop or mobile browser with zero backend required. Sh
 - **5 Mesozoic Groups:** Non-avian dinosaurs (*Dinosauria*), flying reptiles (*Pterosauria*), and marine reptiles (*Plesiosauria*, *Ichthyosauria*, and *Mosasauria*).
 - **527 Museums in 64 Countries:** Click any museum pin to see its collection, filter by **Has Specimen Photos** or **3D Scans**, or hit **Surprise Me** to jump to a random fossil.
 - **Reference Fossils (Holotypes):** See the catalog number and holding museum of the original specimen used to name each genus.
-- **Real Fossil Photos & 3D Scans:** Browse 4,965 fossil photos (Wikimedia Commons & GBIF) and links to 75 open 3D scans, plus 4,408 linked research papers.
+- **Real Fossil Photos & 3D Scans:** Browse 4,759 fossil photos (Wikimedia Commons & GBIF) and links to 75 open 3D scans, plus 4,408 linked research papers.
 
 ## Play with the Relational Database (`mesozoic_tetrapods_des.sqlite`)
 
@@ -26,7 +26,7 @@ If you like poking around in data, the full SQLite database (`mesozoic_tetrapods
 | `taxa` | 4,453 | Taxonomic hierarchy (clade, order, family, genus) and validity flags |
 | `specimens` | 23,976 | Individual fossil records, catalog numbers, holotype flags, and anatomical elements |
 | `repositories` | 539 | Geocoded museums & institutions (100% mapped with latitude/longitude) |
-| `specimen_media` | 4,965 | Specimen and genus fossil photography URLs, attributions, and licenses |
+| `specimen_media` | 4,759 | Specimen and genus fossil photography URLs, attributions, and licenses |
 | `specimen_3d_media` | 75 | Links to open 3D fossil scans (MorphoSource, Sketchfab, etc.) |
 | `specimen_custody_history` | 19,893 | Display status and cross-museum loan tracking |
 | `genus_papers` | 4,408 | Research papers per genus with DOIs and open-access links |
