@@ -803,8 +803,8 @@
           const more = g.museums.length > 5 ? `<span class="text-[11px] text-stone-400">+${g.museums.length - 5} more</span>` : '';
           const activeG = state.selectedGenus === g.genus;
           const thumb = g.img
-            ? `<img src="${escapeHtml(g.img)}" alt="" loading="lazy" class="w-8 h-8 rounded-lg object-cover border border-stone-200 shrink-0 bg-stone-100" />`
-            : `<div class="w-8 h-8 rounded-lg bg-stone-100 border border-stone-200 flex items-center justify-center text-stone-400 text-[10px] font-bold shrink-0">${escapeHtml(g.genus.slice(0, 2))}</div>`;
+            ? `<img data-zoom src="${escapeHtml(g.img)}" alt="${escapeHtml(g.g)}" loading="lazy" title="Click to enlarge" class="w-12 h-12 rounded-lg object-cover border border-stone-200 shrink-0 bg-stone-100 cursor-zoom-in" />`
+            : `<div class="w-12 h-12 rounded-lg bg-stone-100 border border-stone-200 flex items-center justify-center text-stone-400 text-[10px] font-bold shrink-0">${escapeHtml(g.genus.slice(0, 2))}</div>`;
           return `
             <tr data-genus-row="${escapeHtml(g.genus)}" class="genus-row cursor-pointer transition ${activeG ? 'bg-emerald-50/80' : 'hover:bg-stone-50/80'}">
               <td class="py-2 px-3 whitespace-nowrap">
@@ -1161,7 +1161,7 @@
         const gMetaM = (RAW_DATA.genusMeta && RAW_DATA.genusMeta[g.g]) || {};
         const pCnt = (gMetaM.papers || []).length;
         const thumb = gMetaM.img
-          ? `<img src="${escapeHtml(gMetaM.img)}" alt="" loading="lazy" class="w-8 h-8 rounded-lg object-cover border border-stone-200 shrink-0 bg-stone-100" />`
+          ? `<img data-zoom src="${escapeHtml(gMetaM.img)}" alt="${escapeHtml(g.g)}" loading="lazy" title="Click to enlarge" class="w-12 h-12 rounded-lg object-cover border border-stone-200 shrink-0 bg-stone-100 cursor-zoom-in" />`
           : '';
         const genusLinkBtn = `<button type="button" data-open-genus-profile="${escapeHtml(g.g)}" class="open-genus-btn mt-1.5 px-2 py-0.5 rounded-md bg-emerald-50 hover:bg-emerald-100 border border-emerald-200 text-emerald-900 text-[11px] font-medium">See Reference Fossil &amp; All Museums &rarr;</button>`;
         const papersBtn = pCnt > 0 ? `<button type="button" data-open-genus-papers="${escapeHtml(g.g)}" class="open-papers-btn mt-1.5 px-2 py-0.5 rounded-md bg-sky-50 hover:bg-sky-100 border border-sky-200 text-sky-900 text-[11px] font-medium">${pCnt} ${pCnt === 1 ? 'Paper' : 'Papers'} &rarr;</button>` : '';
