@@ -1,0 +1,47 @@
+name: Fossil update / correction
+description: Report a display change, loan, wrong record, or a better photo
+title: "[Update] "
+labels: ["data-update"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thanks! This is a hobby project. Please only report things you can back up with a source (museum page, label photo, paper, Wikimedia Commons file). Nothing gets added without a verifiable source.
+  - type: input
+    id: genus
+    attributes:
+      label: Genus or specimen
+      placeholder: "e.g. Tyrannosaurus, FMNH PR 2081"
+    validations:
+      required: true
+  - type: input
+    id: museum
+    attributes:
+      label: Museum
+    validations:
+      required: true
+  - type: dropdown
+    id: kind
+    attributes:
+      label: What changed?
+      options:
+        - On display / no longer on display
+        - Loaned to another museum
+        - Wrong museum, catalog number, or location
+        - Better photo (Wikimedia Commons link)
+        - Other
+    validations:
+      required: true
+  - type: textarea
+    id: details
+    attributes:
+      label: Details
+    validations:
+      required: true
+  - type: input
+    id: source
+    attributes:
+      label: Source link
+      description: Museum page, Wikimedia Commons file, DOI, etc.
+    validations:
+      required: true

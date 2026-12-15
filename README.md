@@ -6,9 +6,9 @@ An interactive world map and open SQLite database for dinosaur and prehistoric r
 
 ## Try the Interactive Map
 
-Once GitHub Pages is enabled on your repository, the explorer runs directly in any desktop or mobile browser with zero backend required:
+**[Open the live map → bachu1503.github.io/mesozoic-fossil-atlas](https://bachu1503.github.io/mesozoic-fossil-atlas/)**
 
-`https://bachu1503.github.io/mesozoic-fossil-atlas/`
+It runs directly in any desktop or mobile browser with zero backend required. Share a specific fossil or museum with a deep link, e.g. `?genus=Tyrannosaurus` or `?museum=NHMUK`.
 
 ### What You Can Explore
 - **5 Mesozoic Groups:** Non-avian dinosaurs (*Dinosauria*), flying reptiles (*Pterosauria*), and marine reptiles (*Plesiosauria*, *Ichthyosauria*, and *Mosasauria*).
