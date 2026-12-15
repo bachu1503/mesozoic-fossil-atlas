@@ -4,6 +4,15 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Mesozoic Fossil Explorer — Where Real Dinosaurs &amp; Prehistoric Reptiles Live</title>
+  <meta name="description" content="Interactive world map of dinosaur, pterosaur and marine reptile fossils in museums: holotypes, specimen photos, 3D scans. A hobby project." />
+  <meta property="og:type" content="website" />
+  <meta property="og:title" content="Mesozoic Fossil Atlas" />
+  <meta property="og:description" content="Find which museums hold real dinosaur and prehistoric reptile fossils, see photos, and spot each genus's reference fossil (holotype)." />
+  <meta property="og:image" content="https://bachu1503.github.io/mesozoic-fossil-atlas/assets/social-preview.png" />
+  <meta property="og:url" content="https://bachu1503.github.io/mesozoic-fossil-atlas/" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="twitter:title" content="Mesozoic Fossil Atlas" />
+  <meta name="twitter:image" content="https://bachu1503.github.io/mesozoic-fossil-atlas/assets/social-preview.png" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
@@ -274,6 +283,7 @@
               </div>
               <h2 id="inspName" class="text-base font-extrabold text-stone-900 mt-1 leading-snug">Select a museum or genus</h2>
             </div>
+            <button id="btnShareInspector" type="button" aria-label="Copy link to this view" title="Copy link" class="shrink-0 h-7 px-2 rounded-lg border border-stone-200 bg-white hover:bg-stone-100 text-stone-600 hover:text-stone-900 text-xs font-semibold transition">Share</button>
             <button id="btnCloseInspector" type="button" aria-label="Close details" class="shrink-0 w-7 h-7 rounded-lg border border-stone-200 bg-white hover:bg-stone-100 text-stone-600 hover:text-stone-900 flex items-center justify-center text-sm font-semibold transition">&times;</button>
           </div>
           <div id="inspHeroPhotoWrap" class="hidden mt-2.5 rounded-xl overflow-hidden border border-stone-200 bg-stone-900 relative">
@@ -870,6 +880,29 @@
       svg.transition().duration(450).call(zoomBehavior.transform, t);
     }
 
+    function syncUrl() {
+      try {
+        const u = new URL(window.location.href);
+        u.searchParams.delete('genus');
+        u.searchParams.delete('museum');
+        if (state.selectedGenus) u.searchParams.set('genus', state.selectedGenus);
+        else if (state.selectedId !== null) u.searchParams.set('museum', state.selectedId);
+        history.replaceState(null, '', u);
+      } catch (e) { /* ignore (e.g. file://) */ }
+    }
+
+    function applyDeepLink() {
+      const p = new URLSearchParams(window.location.search);
+      const genus = p.get('genus');
+      const museum = p.get('museum');
+      if (genus && RAW_DATA.genusMeta && RAW_DATA.genusMeta[genus]) { selectGenus(genus, 'specimens'); return; }
+      if (museum) {
+        const m = RAW_DATA.museums.find(x => String(x.id) === museum) ||
+                  RAW_DATA.museums.find(x => (x.code || '').toLowerCase() === museum.toLowerCase());
+        if (m) selectMuseum(m.id);
+      }
+    }
+
     function closeInspector() {
       state.selectedId = null;
       state.selectedGenus = null;
@@ -881,6 +914,7 @@
       document.getElementById('mobileBackdrop').classList.add('hidden');
       renderMapDots();
       renderTable();
+      syncUrl();
     }
 
     function renderGenusInspector(genusName) {
@@ -1169,6 +1203,7 @@
       renderMapDots();
       renderTable();
       renderInspector();
+      syncUrl();
     }
 
     function selectGenus(genusName, initialTab) {
@@ -1182,6 +1217,7 @@
       renderMapDots();
       renderTable();
       renderInspector();
+      syncUrl();
     }
 
     function setTableMode(mode) {
@@ -1382,6 +1418,12 @@
       document.getElementById('btnZoomReset').addEventListener('click', () => svg.transition().duration(300).call(zoomBehavior.transform, d3.zoomIdentity));
 
       document.getElementById('btnCloseInspector').addEventListener('click', closeInspector);
+      document.getElementById('btnShareInspector').addEventListener('click', async (e) => {
+        const btn = e.currentTarget;
+        const done = (t) => { btn.textContent = t; setTimeout(() => { btn.textContent = 'Share'; }, 1500); };
+        try { await navigator.clipboard.writeText(window.location.href); done('Copied!'); }
+        catch (err) { window.prompt('Copy this link:', window.location.href); }
+      });
       document.getElementById('mobileBackdrop').addEventListener('click', closeInspector);
       document.getElementById('btnTabSpecimens').addEventListener('click', () => { state.inspTab = 'specimens'; renderInspector(); });
       document.getElementById('btnTabPapers').addEventListener('click', () => { state.inspTab = 'papers'; renderInspector(); });
@@ -1450,6 +1492,7 @@
       initMap();
       bindEvents();
       applyFilters();
+      applyDeepLink();
     });
   </script>
 </body>
