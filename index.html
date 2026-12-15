@@ -287,7 +287,7 @@
             <button id="btnCloseInspector" type="button" aria-label="Close details" class="shrink-0 w-7 h-7 rounded-lg border border-stone-200 bg-white hover:bg-stone-100 text-stone-600 hover:text-stone-900 flex items-center justify-center text-sm font-semibold transition">&times;</button>
           </div>
           <div id="inspHeroPhotoWrap" class="hidden mt-2.5 rounded-xl overflow-hidden border border-stone-200 bg-stone-900 relative">
-            <img id="inspHeroPhoto" src="" alt="Real fossil specimen" loading="lazy" class="w-full max-h-48 object-cover" />
+            <img id="inspHeroPhoto" data-zoom src="" alt="Real fossil specimen" loading="lazy" title="Click to enlarge" class="w-full max-h-48 object-cover cursor-zoom-in" />
             <div class="absolute bottom-0 inset-x-0 bg-gradient-to-t from-black/75 to-transparent px-2.5 py-1.5 text-[10px] text-white/90 font-medium">
               Real fossil / skeletal reference photo (Wikimedia / GBIF)
             </div>
@@ -485,7 +485,7 @@
       if (sp.lt) discParts.push(escapeHtml(sp.lt));
       const discLine = discParts.length ? `<div class="text-[11px] text-stone-600">${discParts.join(' &middot; ')}</div>` : '';
       const photoHtml = sp.ph
-        ? `<div class="mt-1.5"><a href="${escapeHtml(sp.ph)}" target="_blank" rel="noopener noreferrer" class="block rounded-lg overflow-hidden border border-stone-200 max-w-[220px] hover:opacity-95 transition"><img src="${escapeHtml(sp.ph)}" alt="${escapeHtml(sp.c)}" loading="lazy" class="w-full h-28 object-cover" /></a></div>`
+        ? `<div class="mt-1.5"><a href="${escapeHtml(sp.ph)}" target="_blank" rel="noopener noreferrer" class="block rounded-lg overflow-hidden border border-stone-200 max-w-[220px] hover:opacity-95 transition"><img data-zoom src="${escapeHtml(sp.ph)}" alt="${escapeHtml(sp.c)}" loading="lazy" title="Click to enlarge" class="w-full h-28 object-cover cursor-zoom-in" /></a></div>`
         : '';
       const actionLinks = [
         sp.u ? `<a href="${escapeHtml(sp.u)}" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-1 px-2 py-0.5 rounded-md bg-violet-100 hover:bg-violet-200 text-violet-900 text-[11px] font-medium">View 3D Scan &nearr;</a>` : '',
@@ -1486,6 +1486,26 @@
       });
     }
 
+    (function initLightbox() {
+      const box = () => document.getElementById('photoLightbox');
+      const close = () => { box().classList.add('hidden'); document.getElementById('photoLightboxImg').src = ''; };
+      document.addEventListener('click', (e) => {
+        const img = e.target.closest && e.target.closest('img[data-zoom]');
+        if (img) {
+          e.preventDefault(); e.stopPropagation();
+          document.getElementById('photoLightboxImg').src = img.src;
+          document.getElementById('photoLightboxImg').alt = img.alt || '';
+          document.getElementById('photoLightboxLink').href = img.src;
+          box().classList.remove('hidden');
+          return;
+        }
+        if (!box().classList.contains('hidden') && (e.target === box() || e.target.id === 'photoLightboxClose')) close();
+      }, true);
+      document.addEventListener('keydown', (e) => {
+        if (e.key === 'Escape' && !box().classList.contains('hidden')) { e.stopImmediatePropagation(); close(); }
+      }, true);
+    })();
+
     window.addEventListener('DOMContentLoaded', () => {
       initDropdowns();
       updateCladeButtonStyles();
@@ -1495,5 +1515,10 @@
       applyDeepLink();
     });
   </script>
+<div id="photoLightbox" class="hidden fixed inset-0 z-[100] bg-black/85 flex flex-col items-center justify-center p-4" role="dialog" aria-label="Enlarged photo">
+    <button id="photoLightboxClose" type="button" aria-label="Close photo" class="absolute top-3 right-3 w-10 h-10 rounded-full bg-white/90 text-stone-900 text-2xl leading-none font-semibold">&times;</button>
+    <img id="photoLightboxImg" src="" alt="" class="max-w-full max-h-[85vh] object-contain rounded-lg" />
+    <a id="photoLightboxLink" href="#" target="_blank" rel="noopener noreferrer" class="mt-3 text-sm text-white/90 underline">Open original in new tab</a>
+  </div>
 </body>
 </html>
