@@ -440,9 +440,19 @@
 
     // Dots get smaller on screen as you zoom in, so museums in the same city stop overlapping.
     // The map group is scaled by k, so divide by k to get the on-screen size we want.
+    function pxPerUnit() {
+      const node = svg && svg.node();
+      const w = node ? node.clientWidth : MAP_W, h = node ? node.clientHeight : MAP_H;
+      return Math.max(0.1, Math.min(w / MAP_W, h / MAP_H)) || 1;
+    }
+
     function dotRadiusAtZoom(m, k) {
       k = k || 1;
-      return Math.max(2, dotRadius(m) * Math.pow(k, -0.4)) / k;
+      // viewBox units -> screen pixels (map is fitted inside the box). Floor it so dots stay tappable on phones.
+      const ppu = pxPerUnit();
+      const sizeFactor = Math.max(ppu, 0.75);
+      const px = Math.max(3, dotRadius(m) * sizeFactor * Math.pow(k, -0.35));
+      return px / (k * ppu);
     }
 
     // Decode TopoJSON into GeoJSON features (small built-in decoder, no extra library)
@@ -756,6 +766,7 @@
       if (show) {
         // Only label dots that are on screen, biggest museums first, and skip labels that would overlap
         const t = d3.zoomTransform(svg.node());
+        const ppu = pxPerUnit();
         const cands = [...state.filtered].sort((a, b) => b.gCount - a.gCount);
         const placed = [];
         for (const d of cands) {
@@ -763,7 +774,7 @@
           if (!p) continue;
           const sx = p[0] * t.k + t.x, sy = p[1] * t.k + t.y;
           if (sx < 0 || sx > MAP_W || sy < 0 || sy > MAP_H) continue;
-          const w = Math.min(d.name.length, 40) * 5.2 + 12, h = 12;
+          const w = (Math.min(d.name.length, 40) * 5.2 + 12) / ppu, h = 12 / ppu;
           const box = [sx, sy - h / 2, sx + w, sy + h / 2];
           if (placed.some(q => box[0] < q[2] && box[2] > q[0] && box[1] < q[3] && box[3] > q[1])) continue;
           placed.push(box);
@@ -774,12 +785,12 @@
         .data(data, d => d.id)
         .join('text')
         .attr('class', 'museum-label')
-        .attr('x', d => { const p = projection([d.lon, d.lat]); return p ? p[0] + (dotRadiusAtZoom(d, k) + 2 / k) : -999; })
-        .attr('y', d => { const p = projection([d.lon, d.lat]); return p ? p[1] + 3 / k : -999; })
-        .attr('font-size', 10 / k)
+        .attr('x', d => { const p = projection([d.lon, d.lat]); return p ? p[0] + (dotRadiusAtZoom(d, k) + 2 / (k * pxPerUnit())) : -999; })
+        .attr('y', d => { const p = projection([d.lon, d.lat]); return p ? p[1] + 3.5 / (k * pxPerUnit()) : -999; })
+        .attr('font-size', 11 / (k * pxPerUnit()))
         .attr('fill', '#292524')
         .attr('stroke', '#ffffff')
-        .attr('stroke-width', 3 / k)
+        .attr('stroke-width', 3 / (k * pxPerUnit()))
         .attr('paint-order', 'stroke')
         .text(d => d.name.length > 40 ? d.name.slice(0, 39) + '…' : d.name);
     }
