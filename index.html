@@ -440,11 +440,15 @@
 
     // Dots get smaller on screen as you zoom in, so museums in the same city stop overlapping.
     // The map group is scaled by k, so divide by k to get the on-screen size we want.
-    function pxPerUnit() {
+    // Reading clientWidth forces a layout, so measure once per zoom/render (refreshPxPerUnit) and reuse
+    let pxPerUnitCache = 1;
+    function refreshPxPerUnit() {
       const node = svg && svg.node();
       const w = node ? node.clientWidth : MAP_W, h = node ? node.clientHeight : MAP_H;
-      return Math.max(0.1, Math.min(w / MAP_W, h / MAP_H)) || 1;
+      pxPerUnitCache = Math.max(0.1, Math.min(w / MAP_W, h / MAP_H)) || 1;
     }
+    function pxPerUnit() { return pxPerUnitCache; }
+    window.addEventListener('resize', () => { refreshPxPerUnit(); if (svg) { const k = d3.zoomTransform(svg.node()).k; dotsG.selectAll('circle.museum-dot').attr('r', d => dotRadiusAtZoom(d, k)); updateLabels(k); } });
 
     function dotRadiusAtZoom(m, k) {
       k = k || 1;
@@ -720,6 +724,7 @@
         .on('zoom', (event) => {
           mapG.attr('transform', event.transform);
           const k = event.transform.k;
+          refreshPxPerUnit();
           dotsG.selectAll('circle.museum-dot').attr('r', d => dotRadiusAtZoom(d, k));
           updateLabels(k);
           updateBasemapDetail(k);
@@ -740,6 +745,9 @@
         note.classList.remove('hidden');
       }
       renderMapDots();
+      // Decode the sharper outlines while idle so the first zoom-in doesn't stall
+      const warm = () => { if (!detailFeatures) { try { detailFeatures = decodeTopo(WORLD_DETAIL_TOPO, 'countries'); } catch (e) {} } };
+      if (window.requestIdleCallback) requestIdleCallback(warm, { timeout: 4000 }); else setTimeout(warm, 2000);
     }
 
     // Swap in the sharper country outlines once zoomed in (decoded on first use)
@@ -801,6 +809,7 @@
       const container = document.getElementById('mapContainer');
       const currentTransform = d3.zoomTransform(svg.node());
       const kNow = currentTransform.k || 1;
+      refreshPxPerUnit();
 
       const sortedForDraw = [...state.filtered].sort((a, b) => b.gCount - a.gCount);
 
