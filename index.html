@@ -450,8 +450,8 @@
       k = k || 1;
       // viewBox units -> screen pixels (map is fitted inside the box). Floor it so dots stay tappable on phones.
       const ppu = pxPerUnit();
-      const sizeFactor = Math.max(ppu, 0.75);
-      const px = Math.max(3, dotRadius(m) * sizeFactor * Math.pow(k, -0.35));
+      const sizeFactor = Math.max(ppu, 0.9);
+      const px = Math.max(5, dotRadius(m) * sizeFactor * Math.pow(k, -0.25));
       return px / (k * ppu);
     }
 
