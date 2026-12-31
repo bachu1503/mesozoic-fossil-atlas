@@ -8,6 +8,8 @@ An interactive world map and open SQLite database for dinosaur and prehistoric r
 
 **[Open the live map → bachu1503.github.io/mesozoic-fossil-atlas](https://bachu1503.github.io/mesozoic-fossil-atlas/)**
 
+_Not seeing the latest changes? Close the tab and reopen the link (on iPhone Safari: tap the aA button, then Reload). GitHub Pages can take a few minutes to update after a change._
+
 It runs directly in any desktop or mobile browser with zero backend required. Share a specific fossil or museum with a deep link, e.g. `?genus=Tyrannosaurus` or `?museum=NHMUK`.
 
 ### What You Can Explore
